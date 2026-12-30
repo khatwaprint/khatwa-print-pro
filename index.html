@@ -128,7 +128,7 @@ async function addProduct(){
   const {error} = await db.from("products").insert([{
     name,
     description,
-    purchase,
+    purchase_price: purchase, 
     sale_price,
     stock
   }]);
@@ -179,7 +179,7 @@ async function loadProducts(){
 
     const details = document.createElement("p");
     details.textContent =
-      "الشراء: " + product.purchase + " DH | البيع: " +
+      "الشراء: " + product.purchase_price + " DH | البيع: " +
       product.sale_price + " DH | المخزون: " + product.stock +
       " | الربح للوحدة: " + (product.sale_price - product.purchase) + " DH";
 
