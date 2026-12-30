@@ -65,7 +65,7 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   <br><br>
 
   <button onclick="addProduct()">إضافة المنتج</button>
-
+<div id="productsList"></div>
 </div>
 </main>
 
@@ -95,11 +95,100 @@ const {error}=await db.auth.signOut();
 message.textContent=error ? error.message : "تم تسجيل الخروج";
 }
 
-function show(name){
-document.getElementById("section").textContent="قسم "+name+" — غادي نكملو برمجتو.";
+ function show(name){
+  document.getElementById("section").textContent = "قسم " + name;
+
+  const productsSection = document.getElementById("productsSection");
+
+  productsSection.style.display = name === "المنتجات" ? "block" : "none";
+
+  if(name === "المنتجات"){
+    loadProducts();
+  }
+}
+async function addProduct(){
+  const name = document.getElementById("productName").value.trim();
+  const description = document.getElementById("productDescription").value.trim();
+  const purchase = Number(document.getElementById("productPurchase").value);
+  const sale_price = Number(document.getElementById("productSale").value);
+  const stock = Number(document.getElementById("productStock").value);
+
+  if(!name || document.getElementById("productPurchase").value === "" ||
+     document.getElementById("productSale").value === "" ||
+     document.getElementById("productStock").value === ""){
+    alert("عمر جميع المعلومات");
+    return;
+  }
+
+  if(purchase < 0 || sale_price < 0 || stock < 0){
+    alert("دخل أرقام صحيحة");
+    return;
+  }
+
+  const {error} = await db.from("products").insert([{
+    name,
+    description,
+    purchase,
+    sale_price,
+    stock
+  }]);
+
+  if(error){
+    alert("وقع خطأ: " + error.message);
+    return;
+  }
+
+  alert("تمت إضافة المنتج بنجاح");
+
+  document.getElementById("productName").value = "";
+  document.getElementById("productDescription").value = "";
+  document.getElementById("productPurchase").value = "";
+  document.getElementById("productSale").value = "";
+  document.getElementById("productStock").value = "";
+
+  loadProducts();
 }
 
-async function checkConnection(){
+async function loadProducts(){
+  const list = document.getElementById("productsList");
+  list.textContent = "جاري تحميل المنتجات...";
+
+  const {data, error} = await db
+    .from("products")
+    .select("*")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    list.textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if(!data.length){
+    list.textContent = "مازال ما كاين حتى منتج.";
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement("div");
+    item.style.cssText = "background:white;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ddd";
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "الشراء: " + product.purchase + " DH | البيع: " +
+      product.sale_price + " DH | المخزون: " + product.stock +
+      " | الربح للوحدة: " + (product.sale_price - product.purchase) + " DH";
+
+    item.append(title, details);
+    list.appendChild(item);
+  });
+}
+  async  function checkConnection(){
+
 const {error}=await db.auth.getSession();
 message.textContent=error ? "خطأ في الاتصال: "+error.message : "الاتصال بقاعدة البيانات ناجح";
 }
