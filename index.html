@@ -2,92 +2,88 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Khatwa Print Pro</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f5f7;
-      color: #222;
-    }
-    header {
-      background: #171717;
-      color: white;
-      padding: 22px;
-      text-align: center;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      padding: 15px;
-      background: white;
-    }
-    nav button {
-      border: 0;
-      background: #222;
-      color: white;
-      padding: 12px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    main { padding: 20px; max-width: 1000px; margin: auto; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-    }
-    .card, #section {
-      background: white;
-      padding: 22px;
-      border-radius: 12px;
-      margin-top: 15px;
-    }
-    .number { font-size: 26px; font-weight: bold; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khatwa Print Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f4f6;color:#222}
+header{background:#171717;color:white;text-align:center;padding:25px}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;margin-bottom:15px;border-radius:12px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:16px}
+input{border:1px solid #ccc}
+button{background:#171717;color:white;border:0;cursor:pointer}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#message{color:#167a42}
+</style>
 </head>
 <body>
-  <header>
-    <h1>KHATWA PRINT PRO</h1>
-    <p>تسيير المطبعة وصناعة الإشهار</p>
-  </header>
-  <nav>
-    <button onclick="showSection('home')">الرئيسية</button>
-    <button onclick="showSection('clients')">الزبناء</button>
-    <button onclick="showSection('orders')">الطلبات</button>
-    <button onclick="showSection('services')">الخدمات والأسعار</button>
-    <button onclick="showSection('expenses')">المصاريف</button>
-    <button onclick="showSection('products')">المنتجات</button>
-  </nav>
-  <main>
-    <div class="cards">
-      <div class="card"><h3>الزبناء</h3><div class="number">0</div></div>
-      <div class="card"><h3>الطلبات</h3><div class="number">0</div></div>
-      <div class="card"><h3>المصاريف</h3><div class="number">0 DH</div></div>
-      <div class="card"><h3>المبيعات</h3><div class="number">0 DH</div></div>
-    </div>
-    <div id="section">
-      <h2>مرحبا بك في Khatwa Print Pro</h2>
-      <p>تسيير الطلبات والزبناء والخدمات ديال المطبعة.</p>
-    </div>
-  </main>
-  <script>
-    function showSection(section) {
-      const names = {
-        home: "الرئيسية",
-        clients: "تسيير الزبناء",
-        orders: "تسيير الطلبات",
-        services: "الخدمات والأسعار",
-        expenses: "تسيير المصاريف",
-        products: "تسيير المنتجات"
-      };
-      document.getElementById("section").innerHTML =
-        "<h2>" + names[section] + "</h2><p>غادي نضيفو هاد الخاصية فالمرحلة الجاية.</p>";
-    }
-  </script>
+<header>
+<h1>KHATWA PRINT PRO</h1>
+<p>تسيير المطبعة وصناعة الإشهار</p>
+</header>
+
+<main>
+<div class="card">
+<h2>تسجيل الدخول</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<button onclick="logout()">تسجيل الخروج</button>
+<p id="message">جاري الاتصال...</p>
+</div>
+
+<div class="card">
+<h2>القائمة الرئيسية</h2>
+<nav>
+<button onclick="show('الزبناء')">الزبناء</button>
+<button onclick="show('الطلبات')">الطلبات</button>
+<button onclick="show('الخدمات والأسعار')">الخدمات والأسعار</button>
+<button onclick="show('المصاريف')">المصاريف</button>
+<button onclick="show('المنتجات')">المنتجات</button>
+<button onclick="show('الأرباح')">الأرباح</button>
+</nav>
+<p id="section">مرحبا بك في Khatwa Print Pro</p>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://bjxgiwacyrhepodvvlal.supabase.co";
+
+const SUPABASE_KEY = sb_publishable_FSJFIk3LEvuLPfgSpaFeGw_ydk25euP
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const message = document.getElementById("message");
+
+async function login(){
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+if(!email || !password){
+message.textContent="دخل البريد الإلكتروني وكلمة المرور";
+return;
+}
+message.textContent="جاري تسجيل الدخول...";
+const {error}=await db.auth.signInWithPassword({email,password});
+message.textContent=error ? error.message : "تم تسجيل الدخول بنجاح";
+}
+
+async function logout(){
+const {error}=await db.auth.signOut();
+message.textContent=error ? error.message : "تم تسجيل الخروج";
+}
+
+function show(name){
+document.getElementById("section").textContent="قسم "+name+" — غادي نكملو برمجتو.";
+}
+
+async function checkConnection(){
+const {error}=await db.auth.getSession();
+message.textContent=error ? "خطأ في الاتصال: "+error.message : "الاتصال بقاعدة البيانات ناجح";
+}
+checkConnection();
+</script>
 </body>
 </html>
