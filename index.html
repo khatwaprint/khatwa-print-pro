@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khatwa Print Pro</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f5f7;
+      color: #222;
+    }
+    header {
+      background: #171717;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+      background: white;
+    }
+    nav button {
+      border: 0;
+      background: #222;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    main { padding: 20px; max-width: 1000px; margin: auto; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+    .card, #section {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+    .number { font-size: 26px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KHATWA PRINT PRO</h1>
+    <p>تسيير المطبعة وصناعة الإشهار</p>
+  </header>
+  <nav>
+    <button onclick="showSection('home')">الرئيسية</button>
+    <button onclick="showSection('clients')">الزبناء</button>
+    <button onclick="showSection('orders')">الطلبات</button>
+    <button onclick="showSection('services')">الخدمات والأسعار</button>
+    <button onclick="showSection('expenses')">المصاريف</button>
+    <button onclick="showSection('products')">المنتجات</button>
+  </nav>
+  <main>
+    <div class="cards">
+      <div class="card"><h3>الزبناء</h3><div class="number">0</div></div>
+      <div class="card"><h3>الطلبات</h3><div class="number">0</div></div>
+      <div class="card"><h3>المصاريف</h3><div class="number">0 DH</div></div>
+      <div class="card"><h3>المبيعات</h3><div class="number">0 DH</div></div>
+    </div>
+    <div id="section">
+      <h2>مرحبا بك في Khatwa Print Pro</h2>
+      <p>تسيير الطلبات والزبناء والخدمات ديال المطبعة.</p>
+    </div>
+  </main>
+  <script>
+    function showSection(section) {
+      const names = {
+        home: "الرئيسية",
+        clients: "تسيير الزبناء",
+        orders: "تسيير الطلبات",
+        services: "الخدمات والأسعار",
+        expenses: "تسيير المصاريف",
+        products: "تسيير المنتجات"
+      };
+      document.getElementById("section").innerHTML =
+        "<h2>" + names[section] + "</h2><p>غادي نضيفو هاد الخاصية فالمرحلة الجاية.</p>";
+    }
+  </script>
+</body>
+</html>
