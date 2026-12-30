@@ -217,7 +217,43 @@ async function deleteProduct(id){
   alert("تم حذف المنتج بنجاح");
   loadProducts();
 }
-async function checkConnection(){
+
+async function editProduct(product){
+  const name = prompt("دخل اسم المنتج:", product.name);
+  if(name === null) return;
+
+  const description = prompt("دخل وصف المنتج:", product.description || "");
+  if(description === null) return;
+
+  const purchase = prompt("دخل ثمن الشراء:", product.purchase_price);
+  if(purchase === null) return;
+
+  const sale = prompt("دخل ثمن البيع:", product.sale_price);
+  if(sale === null) return;
+
+  const stock = prompt("دخل الكمية:", product.stock);
+  if(stock === null) return;
+
+  const {error} = await db
+    .from("products")
+    .update({
+      name: name,
+      description: description,
+      purchase_price: Number(purchase),
+      sale_price: Number(sale),
+      stock: Number(stock)
+    })
+    .eq("id", product.id);
+
+  if(error){
+    alert("وقع خطأ: " + error.message);
+    return;
+  }
+
+  alert("تم تعديل المنتج بنجاح");
+  loadProducts();
+}
+  async function checkConnection(){
   const {error} = await db.auth.getSession();
 
   message.textContent = error
