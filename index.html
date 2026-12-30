@@ -169,29 +169,62 @@ async function loadProducts(){
     list.textContent = "مازال ما كاين حتى منتج.";
     return;
   }
+data.forEach(product => {
+  const item = document.createElement("div");
 
-  data.forEach(product => {
-    const item = document.createElement("div");
-    item.style.cssText = "background:white;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ddd";
+  item.style.cssText =
+    "background:white;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #ddd";
 
-    const title = document.createElement("h3");
-    title.textContent = product.name;
+  const title = document.createElement("h3");
+  title.textContent = product.name;
 
-    const details = document.createElement("p");
-    details.textContent =
-      "الشراء: " + product.purchase_price + " DH | البيع: " +
-      product.sale_price + " DH | المخزون: " + product.stock +
-      " | الربح للوحدة: " + (product.sale_price - product.purchase) + " DH";
+  const details = document.createElement("p");
+  details.textContent =
+    "الشراء: " + product.purchase_price + " DH | البيع: " +
+    product.sale_price + " DH | المخزون: " + product.stock +
+    " | الربح للوحدة: " +
+    (product.sale_price - product.purchase_price) + " DH";
 
-    item.append(title, details);
-    list.appendChild(item);
-  });
+  const editBtn = document.createElement("button");
+  editBtn.textContent = "تعديل";
+  editBtn.onclick = () => editProduct(product);
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "حذف";
+  deleteBtn.style.background = "red";
+  deleteBtn.onclick = () => deleteProduct(product.id);
+
+  item.append(title, details, editBtn, deleteBtn);
+  list.appendChild(item);
+});
 }
-  async  function checkConnection(){
 
-const {error}=await db.auth.getSession();
-message.textContent=error ? "خطأ في الاتصال: "+error.message : "الاتصال بقاعدة البيانات ناجح";
+async function deleteProduct(id){
+  if(!confirm("واش متأكد بغيتي تحذف هاد المنتج؟")){
+    return;
+  }
+
+  const {error} = await db
+    .from("products")
+    .delete()
+    .eq("id", id);
+
+  if(error){
+    alert("خطأ في الحذف: " + error.message);
+    return;
+  }
+
+  alert("تم حذف المنتج بنجاح");
+  loadProducts();
 }
+async function checkConnection(){
+  const {error} = await db.auth.getSession();
+
+  message.textContent = error
+    ? "خطأ في الاتصال: " + error.message
+    : "الاتصال بقاعدة البيانات ناجح";
+}
+
 checkConnection();
 </script>
 </body>
