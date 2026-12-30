@@ -46,6 +46,26 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 <button onclick="show('الأرباح')">الأرباح</button>
 </nav>
 <p id="section">مرحبا بك في Khatwa Print Pro</p>
+</div><div id="productsSection" style="display:none; padding:20px;">
+  <h2>إدارة المنتجات</h2>
+
+  <input id="productName" type="text" placeholder="اسم المنتج">
+  <br><br>
+
+  <textarea id="productDescription" placeholder="وصف المنتج"></textarea>
+  <br><br>
+
+  <input id="productPurchase" type="number" placeholder="ثمن الشراء DH">
+  <br><br>
+
+  <input id="productSale" type="number" placeholder="ثمن البيع DH">
+  <br><br>
+
+  <input id="productStock" type="number" placeholder="الكمية">
+  <br><br>
+
+  <button onclick="addProduct()">إضافة المنتج</button>
+
 </div>
 </main>
 
