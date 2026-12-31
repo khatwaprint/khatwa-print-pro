@@ -67,6 +67,27 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   <button onclick="addProduct()">إضافة المنتج</button>
 <div id="productsList"></div>
 </div>
+
+<div id="clientsSection" style="display:none; padding:20px;">
+  <h2>إدارة الزبناء</h2>
+
+  <input id="clientName" type="text" placeholder="الاسم الكامل">
+  <br><br>
+
+  <input id="clientPhone" type="text" placeholder="رقم الهاتف">
+  <br><br>
+
+  <input id="clientEmail" type="email" placeholder="البريد الإلكتروني">
+  <br><br>
+
+  <textarea id="clientAddress" placeholder="العنوان"></textarea>
+  <br><br>
+
+  <button onclick="addClient()">إضافة الزبون</button>
+
+  <div id="clientsList"></div>
+</div>
+
 </main>
 
 <script>
@@ -95,15 +116,21 @@ const {error}=await db.auth.signOut();
 message.textContent=error ? error.message : "تم تسجيل الخروج";
 }
 
- function show(name){
+function show(name){
   document.getElementById("section").textContent = "قسم " + name;
 
   const productsSection = document.getElementById("productsSection");
+  const clientsSection = document.getElementById("clientsSection");
 
   productsSection.style.display = name === "المنتجات" ? "block" : "none";
+  clientsSection.style.display = name === "الزبناء" ? "block" : "none";
 
   if(name === "المنتجات"){
     loadProducts();
+  }
+
+  if(name === "الزبناء"){
+    loadClients();
   }
 }
 async function addProduct(){
@@ -252,6 +279,63 @@ async function editProduct(product){
 
   alert("تم تعديل المنتج بنجاح");
   loadProducts();
+}
+  async function addClient(){
+
+  const full_name = document.getElementById("clientName").value;
+  const phone = document.getElementById("clientPhone").value;
+  const email = document.getElementById("clientEmail").value;
+  const address = document.getElementById("clientAddress").value;
+
+  if(!full_name){
+    alert("دخل اسم الزبون");
+    return;
+  }
+
+  const {error} = await db
+    .from("clients")
+    .insert([{full_name, phone, email, address}]);
+
+  if(error){
+    alert("وقع خطأ: " + error.message);
+    return;
+  }
+
+  alert("تمت إضافة الزبون بنجاح");
+
+  document.getElementById("clientName").value = "";
+  document.getElementById("clientPhone").value = "";
+  document.getElementById("clientEmail").value = "";
+  document.getElementById("clientAddress").value = "";
+
+   loadClients();
+}
+
+async function loadClients(){
+
+  const {data, error} = await db
+    .from("clients")
+    .select("*")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    alert("خطأ في عرض الزبناء: " + error.message);
+    return;
+  }
+
+  const list = document.getElementById("clientsList");
+  list.innerHTML = "";
+
+  data.forEach(client => {
+    list.innerHTML += `
+      <div style="background:white; padding:10px; margin:10px 0;">
+        <h3>${client.full_name}</h3>
+        <p>الهاتف: ${client.phone || ""}</p>
+        <p>البريد: ${client.email || ""}</p>
+        <p>العنوان: ${client.address || ""}</p>
+      </div>
+    `;
+  });
 }
   async function checkConnection(){
   const {error} = await db.auth.getSession();
