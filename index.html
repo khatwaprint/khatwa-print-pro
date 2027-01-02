@@ -1,7 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khatwa Print Pro</title>
@@ -87,7 +86,40 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
   <div id="clientsList"></div>
 </div>
+<div id="ordersSection" style="display:none; padding:20px;">
+  <h2>إدارة الطلبات</h2>
 
+  <select id="orderClient">
+    <option value="">اختار الزبون</option>
+  </select>
+  <br><br>
+
+  <input id="orderDescription" type="text" placeholder="وصف الخدمة">
+  <br><br>
+
+  <input id="orderQuantity" type="number" placeholder="الكمية">
+  <br><br>
+
+  <input id="orderPrice" type="number" placeholder="ثمن الوحدة DH">
+  <br><br>
+
+  <p>المجموع: <strong id="orderTotal">0 DH</strong></p>
+
+  <select id="orderStatus">
+    <option value="جديدة">جديدة</option>
+    <option value="قيد الإنجاز">قيد الإنجاز</option>
+    <option value="جاهزة">جاهزة</option>
+    <option value="تم التسليم">تم التسليم</option>
+  </select>
+  <br><br>
+
+  <input id="orderDate" type="date">
+  <br><br>
+
+  <button onclick="addOrder()">إضافة الطلبية</button>
+
+  <div id="ordersList"></div>
+</div>
 </main>
 
 <script>
@@ -115,15 +147,16 @@ async function logout(){
 const {error}=await db.auth.signOut();
 message.textContent=error ? error.message : "تم تسجيل الخروج";
 }
-
 function show(name){
   document.getElementById("section").textContent = "قسم " + name;
 
   const productsSection = document.getElementById("productsSection");
   const clientsSection = document.getElementById("clientsSection");
+  const ordersSection = document.getElementById("ordersSection");
 
   productsSection.style.display = name === "المنتجات" ? "block" : "none";
   clientsSection.style.display = name === "الزبناء" ? "block" : "none";
+  ordersSection.style.display = name === "الطلبات" ? "block" : "none";
 
   if(name === "المنتجات"){
     loadProducts();
@@ -132,7 +165,11 @@ function show(name){
   if(name === "الزبناء"){
     loadClients();
   }
+  if(name === "الطلبات"){
+    loadOrders();
+  }
 }
+
 async function addProduct(){
   const name = document.getElementById("productName").value.trim();
   const description = document.getElementById("productDescription").value.trim();
